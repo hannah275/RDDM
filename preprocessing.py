@@ -9,7 +9,8 @@ from sklearn.model_selection import train_test_split
 import pdb
 
 target_frequency = 128
-window_size = 2
+window_size = 8
+random_seed = 42
 
 def getBIDMC():
     DATA_PATH_TO_STORE_ECG_TRAIN = f"../databases/BIDMC/ecg_train_{window_size}sec.npy"
@@ -24,23 +25,17 @@ def getBIDMC():
     for j in m['data']:
         ecg = resample_poly(getattr(getattr(j, 'ekg'), 'v'), target_frequency, getattr(getattr(j, 'ekg'), 'fs'))
         #https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.resample_poly.html
-        print(ecg.shape)
         ecg_splits = tf.signal.frame(ecg, 128*window_size, 128*1)
-        print(ecg_splits.shape)
         #ecg_splits = ecg_splits.numpy().flatten()
         #https://stackoverflow.com/questions/34097281/convert-a-tensor-to-numpy-array-in-tensorflow
-        print(ecg_splits.shape)
         ecg_everyone.append(ecg_splits)  
         ppg = resample_poly(getattr(getattr(j, 'ppg'), 'v'), target_frequency, getattr(getattr(j, 'ppg'), 'fs'))
-        print(ppg.shape)
         #https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.resample_poly.html
         ppg_splits = tf.signal.frame(ppg, 128*window_size, 128*1)
-        print(ppg_splits.shape)
         #ppg_splits = ppg_splits.numpy().flatten()
         #https://stackoverflow.com/questions/34097281/convert-a-tensor-to-numpy-array-in-tensorflow
-        print(ppg_splits.shape)
         ppg_everyone.append(ppg_splits)  
-    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2)
+    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2, random_state=random_seed)
     np.save(DATA_PATH_TO_STORE_PPG_TRAIN, ppg_train)       
     np.save(DATA_PATH_TO_STORE_ECG_TRAIN, ecg_train)
     np.save(DATA_PATH_TO_STORE_PPG_TEST, ppg_test)       
@@ -60,27 +55,17 @@ def getWESAD():
             WHERE_DATA_IS_STORED = f"../databases/WESAD/S{i}/S{i}.pkl"
             m = pd.read_pickle(WHERE_DATA_IS_STORED)
             ecg_frequency = 700
-            #print(m['signal']['chest']['ECG'].shape)
-            #print(m['signal']['wrist']['BVP'].shape)
             ecg = resample_poly(m['signal']['chest']['ECG'], target_frequency, ecg_frequency)
-            #print("ECG")
-            print(ecg.shape)
             ecg = np.reshape(ecg, (-1))
             ecg_splits = tf.signal.frame(ecg, 128*window_size, 128*1)
-            print(ecg_splits.shape)
             #ecg_splits = ecg_splits.numpy().flatten()
-            #print(ecg_splits.shape)
             ecg_everyone.append(ecg_splits)  
             ppg = resample_poly(m['signal']['wrist']['BVP'], target_frequency, 64)
-            print(ppg.shape)
             ppg = np.reshape(ppg, (-1))
             ppg_splits = tf.signal.frame(ppg, 128*window_size, 128*1)
             #ppg_splits = ppg_splits.numpy().flatten()
             ppg_everyone.append(ppg_splits)  
-            print("ECG", len(ecg_everyone))
-    #print(np.array(ecg_everyone).shape)
-    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2)
-    #print(ecg_train.shape)
+    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2, random_state=random_seed)
     ppg_train = np.array([item for i in ppg_train for item in i])
     ppg_train = np.reshape(ppg_train, (-1, 128 * window_size))
     ppg_test = np.array([item for i in ppg_test for item in i])
@@ -117,7 +102,7 @@ def getDALIA():
         ppg = np.reshape(ppg, (-1))
         ppg_splits = tf.signal.frame(ppg, 128*window_size, 128*1)
         ppg_everyone.append(ppg_splits)  
-    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2)
+    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2, random_state=random_seed)
     pdb.set_trace()
     ppg_train = np.array([item for i in ppg_train for item in i])
     ppg_train = np.reshape(ppg_train, (-1, 128 * window_size))
@@ -150,10 +135,7 @@ def getCAPNO():
     "0332", "0333", "0370"]:
         WHERE_DATA_IS_STORED = f"../databases/CAPNO/{i}_8min_signal.csv"
         m = pd.read_csv(WHERE_DATA_IS_STORED)
-        print(m.keys())
         ecg_frequency = 700
-        print(i)
-        print(m["ecg_y"])#.values[0])
         ecg = resample_poly(m['ecg_y'], target_frequency, pd.read_csv(f"../databases/CAPNO/param/{i}_8min_param.csv")["samplingrate_ecg"].values[0])
         ecg = np.reshape(ecg, (-1))
         ecg_splits = tf.signal.frame(ecg, 128*window_size, 128*1)
@@ -162,7 +144,7 @@ def getCAPNO():
         ppg = np.reshape(ppg, (-1))
         ppg_splits = tf.signal.frame(ppg, 128*window_size, 128*1)
         ppg_everyone.append(ppg_splits)
-    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2)
+    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2, random_state=random_seed)
     ppg_train = np.array([item for i in ppg_train for item in i])
     ppg_train = np.reshape(ppg_train, (-1, 128 * window_size))
     ppg_test = np.array([item for i in ppg_test for item in i])
@@ -178,6 +160,13 @@ def getCAPNO():
     np.save(DATA_PATH_TO_STORE_ECG_TEST, ecg_test)
 
 #getCAPNO()
+
+list = []
+for i in range(1, 20):
+    list.append([f"AF_{str(i)}",1])
+for i in range(1, 17):
+    list.append([f"non_AF_{str(i)}",1])
+print(train_test_split(list, list, random_state=random_seed, test_size = 0.2))
 
 def getMIMIC():
     DATA_PATH_TO_STORE_ECG_TRAIN = f"../databases/MIMIC/ecg_train_{window_size}sec.npy"
@@ -209,7 +198,7 @@ def getMIMIC():
         ppg = np.reshape(ppg, (-1))
         ppg_splits = tf.signal.frame(ppg, 128*window_size, 128*1)
         ppg_everyone.append(ppg_splits)
-    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2)
+    ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2, random_state=random_seed)
     ppg_train = np.array([item for i in ppg_train for item in i])
     ppg_train = np.reshape(ppg_train, (-1, 128 * window_size))
     ppg_test = np.array([item for i in ppg_test for item in i])
@@ -224,7 +213,7 @@ def getMIMIC():
     np.save(DATA_PATH_TO_STORE_PPG_TEST, ppg_test)       
     np.save(DATA_PATH_TO_STORE_ECG_TEST, ecg_test)
 
-getMIMIC()
+#getMIMIC()
 
 def factsAboutDALIA():
     for i in range(1, 16):
