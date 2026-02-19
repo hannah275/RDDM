@@ -13,6 +13,8 @@ from data import get_datasets
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 
+
+
 def set_deterministic(seed):
     # seed by default is None 
     if seed is not None:
@@ -43,7 +45,9 @@ def pad_along_axis(array: np.ndarray, target_length: int, axis: int = 0) -> np.n
 
     return np.pad(array, pad_width=npad, mode='constant', constant_values=0)
 
-def eval_diffusion(window_size, EVAL_DATASETS, nT=10, batch_size=512, PATH="../../ingenuity_NAS/21ds94_nas/21ds94_mount/AAAI24/public_checkpoints/", device="cuda"):
+def eval_diffusion(window_size, EVAL_DATASETS, nT=10, batch_size=512, #128, #512,
+ PATH="checkpoints/" #"../../ingenuity_NAS/21ds94_nas/21ds94_mount/AAAI24/public_checkpoints/"
+, device="cuda"):
 
     _, dataset_test = get_datasets(datasets=EVAL_DATASETS, window_size=window_size)
 
@@ -72,28 +76,51 @@ def eval_diffusion(window_size, EVAL_DATASETS, nT=10, batch_size=512, PATH="../.
         real_ppgs = np.zeros((1, 128*window_size))
         true_rois = np.zeros((1, 128*window_size))
 
-        for y_ecg, x_ppg, ecg_roi in tqdm(testloader):
+        for y_ecg, x_ppg, acc_x, acc_y, acc_z, ecg_roi in tqdm(testloader):
 
             x_ppg = x_ppg.float().to(device)
             y_ecg = y_ecg.float().to(device)
+            acc_x = acc_x.float().to(device)
+            acc_y = acc_y.float().to(device)
+            acc_z = acc_z.float().to(device)
             ecg_roi = ecg_roi.float().to(device)
 
             generated_windows = []
 
-            for ppg_window in torch.split(x_ppg, 128*4, dim=-1):
+            ppg_splits = torch.split(x_ppg, 128*4, dim=-1)
+            acc_x_splits = torch.split(acc_x, 128*4, dim=-1)
+            acc_y_splits = torch.split(acc_y, 128*4, dim=-1)
+            acc_z_splits = torch.split(acc_z, 128*4, dim=-1)
+
+            for ppg_window, acc_x_window, acc_y_window, acc_z_window in torch.split(x_ppg, 128*4, dim=-1):
                 
                 if ppg_window.shape[-1] != 128*4:
                     
                     ppg_window = F.pad(ppg_window, (0, 128*4 - ppg_window.shape[-1]), "constant", 0)
 
-                ppg_conditions1 = Conditioning_network1(ppg_window)
-                ppg_conditions2 = Conditioning_network2(ppg_window)
+                if acc_x_window.shape[-1] != 128*4:
+                    
+                    acc_x_window = F.pad(acc_x_window, (0, 128*4 - acc_x_window.shape[-1]), "constant", 0)
+                
+                if acc_y_window.shape[-1] != 128*4:
+                    
+                    acc_y_window = F.pad(acc_y_window, (0, 128*4 - acc_y_window.shape[-1]), "constant", 0)
+
+                if acc_z_window.shape[-1] != 128*4:
+                    
+                    acc_z_window = F.pad(acc_z_window, (0, 128*4 - acc_z_window.shape[-1]), "constant", 0)
+
+                combined = torch.cat([ppg_window, acc_x_window, acc_y_window, acc_z_window], dim=1)
+
+
+                ppg_conditions1 = Conditioning_network1(combined)
+                ppg_conditions2 = Conditioning_network2(combined)
 
                 xh = dpm(
                     cond1=ppg_conditions1, 
                     cond2=ppg_conditions2, 
                     mode="sample", 
-                    window_size=128*4
+                    window_size=128*window_size
                 )
                 
                 generated_windows.append(xh.cpu().numpy())
@@ -120,20 +147,19 @@ def eval_diffusion(window_size, EVAL_DATASETS, nT=10, batch_size=512, PATH="../.
 
 if __name__ == "__main__":
 
-    config = {
-        "batch_size": 512,
+    config = {        "batch_size": 128, #512,
         "nT": 10,
         "device": "cuda",
-        "window_size": 4, # Seconds
+        "window_size": 2, # Seconds
         "eval_datasets": ["WESAD"]
     }
 
     # TABLE 1 results
     print("\n******* Standard evaluation (Table 1) results *******")
-    for dataset_name in ["WESAD", "CAPNO", "DALIA", "BIDMC", "MIMIC-AFib"]:
+    for dataset_name in ["BIDMC", "WESAD", "DALIA", "CAPNO", "MIMIC-AFib"]:#["MIMIC-AF", "MIMIC-NON-AF"]:#
         
         tracked_metrics = eval_diffusion(
-            window_size=4,
+            window_size=2,
             EVAL_DATASETS=[dataset_name],
             nT=10,
         )
@@ -141,7 +167,18 @@ if __name__ == "__main__":
         print("-"*1000)
 
     # TABLE 2 results
-    print("\n******* Heart Rate estimation (Table 2) results *******")
+    print("\n******* Heart Rate estimation (Table 2 - 4 seconds) results *******")
+    for dataset_name in ["WESAD", "DALIA"]:
+        
+        tracked_metrics = eval_diffusion(
+            window_size=4,
+            EVAL_DATASETS=[dataset_name],
+            nT=10,
+        )
+        print(f"\n{dataset_name}: Mean Absolute Error (BPM) is {tracked_metrics['MAE_HR_ECG']}")
+        print("-"*1000)
+
+    print("\n******* Heart Rate estimation (Table 2 - 8 seconds) results *******")
     for dataset_name in ["WESAD", "DALIA"]:
         
         tracked_metrics = eval_diffusion(
