@@ -122,15 +122,15 @@ def train_rddm(config):
 if __name__ == "__main__":
 
     config = {
-        "n_epoch": 1000,
-        "batch_size": 128*4,
+        "n_epoch": 82,
+        "batch_size": 128,
         "nT":10,
         "device": "cuda",
         "attention_heads": 8,
         "cond_mask": 0.0,
         "alpha1": 100,
         "alpha2": 1,
-        "PATH": "INSERT PATH HERE"
+        "PATH": "./checkpoints"
     }
 
     train_rddm(config)
