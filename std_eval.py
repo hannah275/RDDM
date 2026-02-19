@@ -141,7 +141,18 @@ if __name__ == "__main__":
         print("-"*1000)
 
     # TABLE 2 results
-    print("\n******* Heart Rate estimation (Table 2) results *******")
+    print("\n******* Heart Rate estimation (Table 2) 4 seconds results *******")
+    for dataset_name in ["WESAD", "DALIA"]:
+        
+        tracked_metrics = eval_diffusion(
+            window_size=4,
+            EVAL_DATASETS=[dataset_name],
+            nT=10,
+        )
+        print(f"\n{dataset_name}: Mean Absolute Error (BPM) is {tracked_metrics['MAE_HR_ECG']}")
+        print("-"*1000)
+
+    print("\n******* Heart Rate estimation (Table 2) 8 seconds results *******")
     for dataset_name in ["WESAD", "DALIA"]:
         
         tracked_metrics = eval_diffusion(
