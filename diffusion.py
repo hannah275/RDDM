@@ -209,11 +209,11 @@ def load_pretrained_DPM(PATH, nT, type="RDDM", device="cuda"):
 
         dpm = freeze_model(dpm)
 
-        Conditioning_network1 = ConditionNet().to(device)
+        Conditioning_network1 = ConditionNet(in_channels=4).to(device)
         Conditioning_network1.load_state_dict(torch.load(PATH + "rddm_condition_encoder_1.pth"))
         Conditioning_network1 = freeze_model(Conditioning_network1)
 
-        Conditioning_network2 = ConditionNet().to(device)
+        Conditioning_network2 = ConditionNet(in_channels=4).to(device)
         Conditioning_network2.load_state_dict(torch.load(PATH + "rddm_condition_encoder_2.pth"))
         Conditioning_network2 = freeze_model(Conditioning_network2)
  
