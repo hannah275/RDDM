@@ -93,7 +93,7 @@ def eval_diffusion(window_size, EVAL_DATASETS, nT=10, batch_size=512, PATH="../.
                     cond1=ppg_conditions1, 
                     cond2=ppg_conditions2, 
                     mode="sample", 
-                    window_size=128*4
+                    window_size=128*window_size
                 )
                 
                 generated_windows.append(xh.cpu().numpy())
@@ -121,10 +121,10 @@ def eval_diffusion(window_size, EVAL_DATASETS, nT=10, batch_size=512, PATH="../.
 if __name__ == "__main__":
 
     config = {
-        "batch_size": 512,
+        "batch_size": 128,
         "nT": 10,
         "device": "cuda",
-        "window_size": 4, # Seconds
+        "window_size": 2, # Seconds
         "eval_datasets": ["WESAD"]
     }
 
@@ -133,7 +133,7 @@ if __name__ == "__main__":
     for dataset_name in ["WESAD", "CAPNO", "DALIA", "BIDMC", "MIMIC-AFib"]:
         
         tracked_metrics = eval_diffusion(
-            window_size=4,
+            window_size=2,
             EVAL_DATASETS=[dataset_name],
             nT=10,
         )
