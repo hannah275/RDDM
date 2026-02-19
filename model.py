@@ -385,11 +385,11 @@ class DiffusionUNetCrossAttention(nn.Module):
         return output.view(-1, self.channels, output.shape[-1])
 
 class ConditionNet(nn.Module):
-    def __init__(self):
+    def __init__(self, in_channels=1):
         super().__init__()
         self.device = "cuda"
         
-        self.inc_c = DoubleConv(1, 64)
+        self.inc_c = DoubleConv(in_channels, 64)
         self.inc_freq = DoubleConv(1, 64)
 
         self.down1_c = Down(64, 128)
