@@ -37,9 +37,9 @@ class ECGDataset(Dataset):
         return len(self.ecg_data)
 
 def get_datasets(
-    DATA_PATH = "../../ingenuity_NAS/21ds94_nas/21ds94_mount/AAAI24/datasets/", 
+    DATA_PATH = "../databases/", 
     datasets=["BIDMC", "CAPNO", "DALIA", "MIMIC-AFib", "WESAD"],
-    window_size=4,
+    window_size=2,
     ):
 
     ecg_train_list = []
