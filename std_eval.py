@@ -92,7 +92,7 @@ def eval_diffusion(window_size, EVAL_DATASETS, nT=10, batch_size=512, #128, #512
             acc_y_splits = torch.split(acc_y, 128*4, dim=-1)
             acc_z_splits = torch.split(acc_z, 128*4, dim=-1)
 
-            for ppg_window, acc_x_window, acc_y_window, acc_z_window in torch.split(x_ppg, 128*4, dim=-1):
+            for ppg_window, acc_x_window, acc_y_window, acc_z_window in zip(ppg_splits, acc_x_splits, acc_y_splits, acc_z_splits):
                 
                 if ppg_window.shape[-1] != 128*4:
                     
@@ -107,7 +107,6 @@ def eval_diffusion(window_size, EVAL_DATASETS, nT=10, batch_size=512, #128, #512
                     acc_y_window = F.pad(acc_y_window, (0, 128*4 - acc_y_window.shape[-1]), "constant", 0)
 
                 if acc_z_window.shape[-1] != 128*4:
-                    
                     acc_z_window = F.pad(acc_z_window, (0, 128*4 - acc_z_window.shape[-1]), "constant", 0)
 
                 combined = torch.cat([ppg_window, acc_x_window, acc_y_window, acc_z_window], dim=1)
