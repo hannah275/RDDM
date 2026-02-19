@@ -61,8 +61,8 @@ def train_rddm(config):
         n_T=nT
     )
 
-    Conditioning_network1 = ConditionNet().to(device)
-    Conditioning_network2 = ConditionNet().to(device)
+    Conditioning_network1 = ConditionNet(in_channels=4).to(device)
+    Conditioning_network2 = ConditionNet(in_channels=4).to(device)
     rddm.to(device)
 
     optim = torch.optim.AdamW([*rddm.parameters(), *Conditioning_network1.parameters(), *Conditioning_network2.parameters()], lr=1e-4)
@@ -80,16 +80,21 @@ def train_rddm(config):
         Conditioning_network2.train()
         pbar = tqdm(dataloader)
 
-        for y_ecg, x_ppg, ecg_roi in pbar:
+        for y_ecg, x_ppg, acc_x, acc_y, acc_z, ecg_roi in pbar:
             
             ## Train Diffusion
             optim.zero_grad()
             x_ppg = x_ppg.float().to(device)
             y_ecg = y_ecg.float().to(device)
+            acc_x = acc_x.float().to(device)
+            acc_y = acc_y.float().to(device)
+            acc_z = acc_z.float().to(device)
             ecg_roi = ecg_roi.float().to(device)
+            combined = torch.cat([x_ppg, acc_x, acc_y, acc_z], dim=1)
 
-            ppg_conditions1 = Conditioning_network1(x_ppg, drop_prob=cond_mask)
-            ppg_conditions2 = Conditioning_network2(x_ppg, drop_prob=cond_mask)
+
+            ppg_conditions1 = Conditioning_network1(combined, drop_prob=cond_mask)
+            ppg_conditions2 = Conditioning_network2(combined, drop_prob=cond_mask)
 
             ddpm_loss, region_loss = rddm(x=y_ecg, cond1=ppg_conditions1, cond2=ppg_conditions2, patch_labels=ecg_roi)
 
