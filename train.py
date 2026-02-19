@@ -13,6 +13,8 @@ from metrics import *
 from lr_scheduler import CosineAnnealingLRWarmup
 from torch.utils.data import Dataset, DataLoader
 
+torch.multiprocessing.set_sharing_strategy('file_system')
+
 def set_deterministic(seed):
     # seed by default is None 
     if seed is not None:
@@ -44,9 +46,9 @@ def train_rddm(config):
     PATH = config["PATH"]
 
     wandb.init(
-        project="INSERT PROJECT NAME HERE",
-        entity="INSERT ENTITY HERE",
-        id=f"INSERT ID HERE",
+        project="PPGtoECG",
+        entity="hannahawood10-university-of-warwick",
+        #id=f"INSERT ID HERE",
         config=config
     )
 
@@ -88,8 +90,8 @@ def train_rddm(config):
             y_ecg = y_ecg.float().to(device)
             ecg_roi = ecg_roi.float().to(device)
 
-            ppg_conditions1 = Conditioning_network1(x_ppg, drop_prob=cond_mask)
-            ppg_conditions2 = Conditioning_network2(x_ppg, drop_prob=cond_mask)
+            ppg_conditions1 = Conditioning_network1(x_ppg)
+            ppg_conditions2 = Conditioning_network2(x_ppg)
 
             ddpm_loss, region_loss = rddm(x=y_ecg, cond1=ppg_conditions1, cond2=ppg_conditions2, patch_labels=ecg_roi)
 
