@@ -111,6 +111,7 @@ class RDDM(nn.Module):
         self.eta = 0
         self.beta1 = betas[0]
         self.beta_diff = betas[1] - betas[0]
+        self.l1_loss = nn.L1Loss().to("cuda")
         ## register_buffer allows us to freely access these tensors by name. It helps device placement.
         for k, v in ddpm_schedule(self.beta1, self.beta1 + self.beta_diff, n_T).items():
             self.register_buffer(k, v)
@@ -126,6 +127,50 @@ class RDDM(nn.Module):
         masked_noise = random_noise * mask.float()
         
         return masked_noise, random_noise
+    
+    #code from https://github.com/thu-ml/UniCardio
+    def create_combined_mask(self, bp_signal, peak_weight=3.0, valley_weight=2.0, base_weight=1.0):
+        """
+        GPU-friendly approach using gradients to identify peaks and valleys.
+        """
+        B, K, L = bp_signal.shape
+
+
+        # Compute first and second derivatives
+        first_deriv = torch.diff(bp_signal, dim=-1, prepend=bp_signal[..., :1])
+        second_deriv = torch.diff(first_deriv, dim=-1, prepend=first_deriv[..., :1])
+
+        # Smooth derivatives to reduce noise
+        kernel = torch.ones(1, 1, 9, device=bp_signal.device) / 9
+        first_deriv_smooth = F.conv1d(first_deriv, kernel, padding=4)
+        second_deriv_smooth = F.conv1d(second_deriv, kernel, padding=4)
+        # Create mask based on curvature and gradient
+
+        # Peak regions: negative second derivative and small first derivative
+        peak_mask1 = (second_deriv_smooth < -0.01) & (torch.abs(first_deriv_smooth) < 0.2)
+
+        # Valley regions: positive second derivative and small first derivative  
+        valley_mask1 = (second_deriv_smooth > 0.01) & (torch.abs(first_deriv_smooth) < 0.2)
+
+
+
+
+        # Compute first and second derivatives
+        average = torch.mean(bp_signal, dim=-1).unsqueeze(1)
+        diff = (bp_signal - average)/torch.abs(average)
+        # Create mask based on curvature and gradient
+        mask = torch.ones_like(bp_signal)
+
+        # Peak regions: negative second derivative and small first derivative
+        peak_mask2 = diff > 5
+
+        # Valley regions: positive second derivative and small first derivative  
+        valley_mask2= diff<-3
+        peak_mask = peak_mask1 | peak_mask2
+        valley_mask = valley_mask1 | valley_mask2
+        mask[peak_mask] = peak_weight
+        mask[valley_mask] = valley_weight
+        return mask   
 
     def forward(self, x=None, cond1=None, cond2=None, mode="train", patch_labels=None, window_size=128*4):
 
@@ -155,7 +200,16 @@ class RDDM(nn.Module):
 
             region_loss = self.criterion(pred_x_t, x_t)
 
-            return ddpm_loss, region_loss
+            masked_weight = self.create_combined_mask(x_t)
+            B, K, L = pred_x_t.shape
+            noise = torch.randn(B, K, L).to("cuda")
+            residual = noise - predicted
+            residual = residual * masked_weight
+            loss1 = (residual ** 2).sum()/L
+
+            weighted_waveform_loss = self.l1_loss(pred_x_t*masked_weight, x_t)
+
+            return ddpm_loss, region_loss, weighted_waveform_loss
 
         elif mode == "sample":
 

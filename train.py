@@ -93,12 +93,13 @@ def train_rddm(config):
             ppg_conditions1 = Conditioning_network1(x_ppg)
             ppg_conditions2 = Conditioning_network2(x_ppg)
 
-            ddpm_loss, region_loss = rddm(x=y_ecg, cond1=ppg_conditions1, cond2=ppg_conditions2, patch_labels=ecg_roi)
+            ddpm_loss, region_loss, weighted_waveform_loss = rddm(x=y_ecg, cond1=ppg_conditions1, cond2=ppg_conditions2, patch_labels=ecg_roi)
 
             ddpm_loss = alpha1 * ddpm_loss
             region_loss = alpha2 * region_loss
+            weighted_waveform_loss = alpha1 * 0.5 * weighted_waveform_loss
             
-            loss = ddpm_loss + region_loss
+            loss = ddpm_loss + region_loss + weighted_waveform_loss
 
             loss.mean().backward()
             
