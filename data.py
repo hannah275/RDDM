@@ -4,6 +4,8 @@ from tqdm import tqdm
 import neurokit2 as nk
 import sklearn.preprocessing as skp
 from torch.utils.data import Dataset, DataLoader
+from scipy.signal import butter
+from scipy.signal import sosfilt
 
 class ECGDataset(Dataset):
     def __init__(self, ecg_data, ppg_data, acc_x, acc_y, acc_z):
@@ -13,6 +15,11 @@ class ECGDataset(Dataset):
         self.acc_y_data = acc_y
         self.acc_z_data = acc_z
 
+    def high_pass_filter(self, acc, N, Wn):
+        sos = butter(N, Wn, 'hp', output='sos')
+        filtered = sosfilt(sos, acc)
+        return filtered
+    
     def __getitem__(self, index):
 
         ecg = self.ecg_data[index]
@@ -20,14 +27,16 @@ class ECGDataset(Dataset):
         acc_x = self.acc_x_data[index]
         acc_y = self.acc_y_data[index]
         acc_z = self.acc_z_data[index]
-        
+
         window_size = ecg.shape[-1]
 
         ppg = nk.ppg_clean(ppg.reshape(window_size), sampling_rate=128)
         ecg = nk.ecg_clean(ecg.reshape(window_size), sampling_rate=128, method="pantompkins1985")
         _, info = nk.ecg_peaks(ecg, sampling_rate=128, method="pantompkins1985", correct_artifacts=True, show=False)
         #TODO CLEAN ACC DATA
-
+        acc_x = self.high_pass_filter(acc_x, 6, 10)
+        acc_y = self.high_pass_filter(acc_y, 6, 10)
+        acc_z = self.high_pass_filter(acc_z, 6, 10)
         # Create a numpy array for ROI regions with the same shape as ECG
         ecg_roi_array = np.zeros_like(ecg.reshape(1, window_size))
 
@@ -45,7 +54,7 @@ class ECGDataset(Dataset):
 
 def get_datasets(
     DATA_PATH = "../databases/", 
-    datasets=["BIDMC"],
+    datasets=["DALIA"],
     window_size=2,
     ):
 

@@ -42,11 +42,11 @@ def train_rddm(config):
     alpha1 = config["alpha1"]
     alpha2 = config["alpha2"]
     PATH = config["PATH"]
-
+    
     wandb.init(
-        project="INSERT PROJECT NAME HERE",
-        entity="INSERT ENTITY HERE",
-        id=f"INSERT ID HERE",
+        project="PPGtoECG",
+        entity="hannahawood10-university-of-warwick",
+        #id=f"INSERT ID HERE",
         config=config
     )
 
