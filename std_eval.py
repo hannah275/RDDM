@@ -130,7 +130,7 @@ if __name__ == "__main__":
 
     # TABLE 1 results
     print("\n******* Standard evaluation (Table 1) results *******")
-    for dataset_name in ["WESAD", "CAPNO", "DALIA", "BIDMC", "MIMIC-AFib"]:
+    for dataset_name in ["DALIA"]:
         
         tracked_metrics = eval_diffusion(
             window_size=2,
@@ -142,7 +142,7 @@ if __name__ == "__main__":
 
     # TABLE 2 results
     print("\n******* Heart Rate estimation (Table 2) 4 seconds results *******")
-    for dataset_name in ["WESAD", "DALIA"]:
+    for dataset_name in ["DALIA"]:
         
         tracked_metrics = eval_diffusion(
             window_size=4,
@@ -153,7 +153,7 @@ if __name__ == "__main__":
         print("-"*1000)
 
     print("\n******* Heart Rate estimation (Table 2) 8 seconds results *******")
-    for dataset_name in ["WESAD", "DALIA"]:
+    for dataset_name in ["DALIA"]:
         
         tracked_metrics = eval_diffusion(
             window_size=8,

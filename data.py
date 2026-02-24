@@ -38,7 +38,7 @@ class ECGDataset(Dataset):
 
 def get_datasets(
     DATA_PATH = "../databases/", 
-    datasets=["BIDMC", "CAPNO", "DALIA", "MIMIC-AFib", "WESAD"],
+    datasets=["DALIA"],
     window_size=2,
     ):
 
