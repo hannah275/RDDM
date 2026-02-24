@@ -99,7 +99,8 @@ def train_rddm(config):
             region_loss = alpha2 * region_loss
             weighted_waveform_loss = alpha1 * 0.5 * weighted_waveform_loss
             
-            loss = ddpm_loss + region_loss + weighted_waveform_loss
+            #loss = ddpm_loss + region_loss + weighted_waveform_loss
+            loss = region_loss + weighted_waveform_loss
 
             loss.mean().backward()
             
@@ -110,6 +111,7 @@ def train_rddm(config):
             wandb.log({
                 "DDPM_loss": ddpm_loss.mean().item(),
                 "Region_loss": region_loss.mean().item(),
+                "Weighted_waveform_loss": weighted_waveform_loss.mean().item()
             })
 
         scheduler.step()

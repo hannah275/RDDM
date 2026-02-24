@@ -117,6 +117,7 @@ class RDDM(nn.Module):
             self.register_buffer(k, v)
 
         self.criterion = criterion
+        
 
     def create_noise_in_regions(self, patch_labels):
 
@@ -203,7 +204,8 @@ class RDDM(nn.Module):
             masked_weight = self.create_combined_mask(x_t)
             B, K, L = pred_x_t.shape
             noise = torch.randn(B, K, L).to("cuda")
-            residual = noise - predicted
+
+            residual = noise - pred_x_t
             residual = residual * masked_weight
             loss1 = (residual ** 2).sum()/L
 
