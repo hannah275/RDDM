@@ -34,9 +34,9 @@ class ECGDataset(Dataset):
         ecg = nk.ecg_clean(ecg.reshape(window_size), sampling_rate=128, method="pantompkins1985")
         _, info = nk.ecg_peaks(ecg, sampling_rate=128, method="pantompkins1985", correct_artifacts=True, show=False)
         #TODO CLEAN ACC DATA
-        acc_x = self.high_pass_filter(acc_x, 6, 10)
-        acc_y = self.high_pass_filter(acc_y, 6, 10)
-        acc_z = self.high_pass_filter(acc_z, 6, 10)
+        acc_x = self.high_pass_filter(acc_x, 6, 0.3)
+        acc_y = self.high_pass_filter(acc_y, 6, 0.3)
+        acc_z = self.high_pass_filter(acc_z, 6, 0.3)
         # Create a numpy array for ROI regions with the same shape as ECG
         ecg_roi_array = np.zeros_like(ecg.reshape(1, window_size))
 
