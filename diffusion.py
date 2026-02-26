@@ -235,3 +235,26 @@ def load_pretrained_DPM(PATH, nT, type="RDDM", device="cuda"):
         Conditioning_network = freeze_model(Conditioning_network)
         
         return dpm, Conditioning_network, None
+    
+def load_pretrained_DPM_with_cpu(PATH, nT, type="RDDM", device="cuda"):
+
+    dpm = RDDM(
+        eps_model=DiffusionUNetCrossAttention(512, 1, device),
+        region_model=DiffusionUNetCrossAttention(512, 1, device),
+        betas=(1e-4, 0.2), 
+        n_T=nT
+    ).to(device)
+    
+    dpm.load_state_dict(torch.load(PATH + "rddm_main_network.pth", map_location=torch.device('cpu')))
+
+    dpm = freeze_model(dpm)
+
+    Conditioning_network1 = ConditionNet().to(device)
+    Conditioning_network1.load_state_dict(torch.load(PATH + "rddm_condition_encoder_1.pth", map_location=torch.device('cpu')))
+    Conditioning_network1 = freeze_model(Conditioning_network1)
+
+    Conditioning_network2 = ConditionNet().to(device)
+    Conditioning_network2.load_state_dict(torch.load(PATH + "rddm_condition_encoder_2.pth", map_location=torch.device('cpu')))
+    Conditioning_network2 = freeze_model(Conditioning_network2)
+
+    return dpm, Conditioning_network1, Conditioning_network
