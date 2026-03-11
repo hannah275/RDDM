@@ -44,3 +44,57 @@ If you find this repository useful, please consider giving a star :star: and cit
 ### Acknowledgments
 This work was supported by Mitacs, Vector Institute, and
 Ingenuity Labs Research Institute.
+
+
+### How to run this code
+A conda environment with Python 3.11 needs to be installed, as well as torch with CUDA complied
+The following Python libraries also needs to be installed
+-torch
+-wandb
+-random
+-tqdm
+-warnings
+-numpy
+-neurokit2
+-sklearn
+-statistics
+-functools
+-typing
+-math
+-biosppy
+-sys
+-torchmetrics
+-matplotlib
+-scipy
+-pandas
+
+In train.py wandb.init needs to be changed to your wandb details
+In data.py the DATA_PATH in get_datasets needs to be altered to where you have stored the databases
+
+The following links can be used to get the databases
+WESAD - https://ubi29.informatik.uni-siegen.de/usi/data_wesad.html
+CAPNO - https://borealisdata.ca/dataset.xhtml?persistentId=doi:10.5683/SP2/NLB8IT 
+BIDMC - https://physionet.org/content/bidmc/1.0.0/
+MIMIC - https://ppg-beats.readthedocs.io/en/latest/datasets/mimic_perform_af/ - download the CSV versoin
+DALIA - https://archive.ics.uci.edu/dataset/495/ppg+dalia
+The preprocessing algorithm expects the following file structure
+../databases
+--BIDMC
+----bidmc_data.mat
+--CAPNO
+----x_8min_signal.csv
+--DALIA
+----Sx
+------Sx.pkl
+--MIMIC
+----mimic_perform_af_x_data.csv
+----mimic_perform_nonaf_x_data.csv
+--WESAD
+----Sx
+------Sx.pkl
+
+
+
+Preprocessing.py can be used to convert it from the format on the database to one that the model can process
+
+Run train.py to get the model and std.eval.py to evaluate the model
