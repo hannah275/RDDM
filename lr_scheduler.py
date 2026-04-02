@@ -1,3 +1,4 @@
+#code from https://github.com/anantaraha/RDDM/blob/main/lr_scheduler.py
 # lr_scheduler.py
 import math
 from torch.optim.lr_scheduler import _LRScheduler
