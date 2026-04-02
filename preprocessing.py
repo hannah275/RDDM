@@ -39,7 +39,7 @@ def getBIDMC():
     ppg_train, ppg_test, ecg_train, ecg_test = train_test_split(ppg_everyone, ecg_everyone, test_size = 0.2, random_state=random_seed)
     
     #Ensure it is in the correct format
-    ppg_train = np.array([item for i in ppg_train for item in i])
+    '''ppg_train = np.array([item for i in ppg_train for item in i])
     ppg_train = np.reshape(ppg_train, (-1, 128 * window_size))
     ppg_test = np.array([item for i in ppg_test for item in i])
     ppg_test = np.reshape(ppg_test, (-1, 128 * window_size))
@@ -47,7 +47,7 @@ def getBIDMC():
     ecg_train = np.reshape(ecg_train, (-1, 128 * window_size))
     ecg_test = np.array([item for i in ecg_test for item in i])
     ecg_test = np.reshape(ecg_test, (-1, 128 * window_size))
-    
+    '''
     np.save(DATA_PATH_TO_STORE_PPG_TRAIN, ppg_train)       
     np.save(DATA_PATH_TO_STORE_ECG_TRAIN, ecg_train)
     np.save(DATA_PATH_TO_STORE_PPG_TEST, ppg_test)       

@@ -18,8 +18,7 @@ source /etc/profile.d/conda.sh
 ## Execute your program(s) ##
 conda activate virtualenvironmentconda
 module load CUDA
-
+export LD_LIBRARY_PATH=$CONDA_PREFIX/lib/python3.11/site-packages/nvidia/cu13/lib:$CONDA_PREFIX/lib/python3.11/site-packages/nvidia/cuda_nvrtc/lib:$CONDA_PREFIX/lib:$LD_LIBRARY_PATH
 ##pip install torch torchvision torchaudio torchmetrics --index-url https://download.pytorch.org/whl/cu130##
-nvidia-smi 
 ##python train.py##
 python std_eval.py
