@@ -68,6 +68,8 @@ The following Python libraries also needs to be installed
 -scipy
 -pandas
 
+or alternatively do conda env create -f virtualenvironmentconda.yml
+
 In train.py wandb.init needs to be changed to your wandb details
 In data.py the DATA_PATH in get_datasets needs to be altered to where you have stored the databases
 
@@ -96,5 +98,9 @@ The preprocessing algorithm expects the following file structure
 
 
 Preprocessing.py can be used to convert it from the format on the database to one that the model can process
+
+Run getBIDMC(), getCAPNO(), getDALIA(), getMIMIC(), getWESAD() on a window size of 2
+
+Run getDALIA(), getWESAD() on a window size of 4 + 8
 
 Run train.py to get the model and std.eval.py to evaluate the model
