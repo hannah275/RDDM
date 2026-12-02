@@ -13,6 +13,39 @@ Pritam Sarkar
 Ali Etemad
 </h3>
 
+<h2 align="center">
+My Contribution
+</h2>
+I took a preexisting model and performed different experiments on them. The folders ACC, LoRA, preprocessing, spectral_loss, visualisations and weighted_waveform_loss contains the edited files needed for each experiment. Replace the files in the main with these files to see the updates.
+
+<h3 align="center">
+ACC
+</h3>
+This experiment focused on incorporating accelerometer information into the model
+
+<h3 align="center">
+LoRA
+</h3>
+This experiment focused seeing if LoRA could be used for this model
+
+<h3 align="center">
+ACC
+</h3>
+This experiment focused on incorporating pulse transit time into the preprocessing
+
+<h3 align="center">
+Spectral Loss and Weighted Waveform Loss
+</h3>
+This experiment altering the loss function
+
+<h3 align="center">
+Visualisations
+</h3>
+This developed a user interface for the model
+
+
+
+
 
 ### Updates
 - [x] Paper
