@@ -19,6 +19,7 @@ class ECGDataset(Dataset):
 
     #preprocessing the accelerometer data
     def high_pass_filter(self, acc, N, Wn):
+        #https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html
         sos = butter(N, Wn, 'hp', output='sos')
         filtered = sosfilt(sos, acc)
         return filtered

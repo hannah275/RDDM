@@ -120,6 +120,7 @@ def trainingLora(config):
         device="cuda"
     )
     
+    #https://huggingface.co/docs/peft/package_reference/lora
     lora_condig_dpm = LoraConfig(
         r = 32, #the rota value
         lora_alpha = 32,

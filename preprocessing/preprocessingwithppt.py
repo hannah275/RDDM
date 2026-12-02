@@ -9,8 +9,8 @@ from sklearn.model_selection import train_test_split
 import neurokit2 as nk
 import neurokit2.ppg as ppg_func
 from biosppy.signals import ecg as ecg_func
-import pdb
-import itertools
+#import pdb
+#import itertools
 
 target_frequency = 128
 window_size = 2
@@ -161,6 +161,7 @@ def getBIDMC():
         ppg = resample_poly(getattr(getattr(j, 'ppg'), 'v'), target_frequency, getattr(getattr(j, 'ppg'), 'fs'))
         ptt = getPTT(ecg, ppg)
         ptts.append(ptt)
+        #shift signals by ptt
         ppg = ppg[ptt:len(ppg)-(128*4) + ptt]
         ecg = ecg[0:len(ecg)-(128*4)]
         
