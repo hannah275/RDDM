@@ -16,7 +16,7 @@ Ali Etemad
 <h2 align="center">
 My Contribution
 </h2>
-I took a preexisting model and performed different experiments on them. The folders ACC, LoRA, preprocessing, spectral_loss, visualisations and weighted_waveform_loss contains the edited files needed for each experiment. Replace the files in the main with these files to see the updates.
+I took a preexisting model and performed different experiments on them. The folders ACC, LoRA, preprocessing, spectral_loss, visualisations and weighted_waveform_loss contains the edited files needed for each experiment. Replace the files in the main with these files to run the updates.
 
 <h3 align="center">
 ACC
